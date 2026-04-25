@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>1A2B 猜數字</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #f0f0f0;
+}
+
+.box {
+    margin: 50px auto;
+    padding: 20px;
+    width: 400px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #ccc;
+}
+
+input {
+    padding: 10px;
+    width: 200px;
+}
+
+button {
+    padding: 10px;
+    margin: 10px;
+}
+
+.history {
+    text-align: left;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>🎮 1A2B 猜數字（免安裝版）</h2>
+
+    <input id="guess" placeholder="輸入4個數字，例如1234">
+    <br>
+    <button onclick="check()">猜！</button>
+    <button onclick="reset()">重新開始</button>
+
+    <p id="result"></p>
+
+    <div class="history">
+        <h3>📜 紀錄</h3>
+        <ul id="history"></ul>
+    </div>
+</div>
+
+<script>
+let answer = generateAnswer();
+
+function generateAnswer() {
+    let nums = "0123456789".split("");
+    nums.sort(() => Math.random() - 0.5);
+    return nums.slice(0, 4);
+}
+
+function check() {
+    let input = document.getElementById("guess").value;
+
+    if (input.length !== 4) {
+        document.getElementById("result").innerText = "❌ 請輸入4位數字";
+        return;
+    }
+
+    let guess = input.split("");
+    let a = 0;
+    let b = 0;
+
+    let p_rem = [];
+    let g_rem = [];
+
+    for (let i = 0; i < 4; i++) {
+        if (answer[i] === guess[i]) {
+            a++;
+        } else {
+            p_rem.push(answer[i]);
+            g_rem.push(guess[i]);
+        }
+    }
+
+    g_rem.forEach(char => {
+        let idx = p_rem.indexOf(char);
+        if (idx !== -1) {
+            b++;
+            p_rem.splice(idx, 1);
+        }
+    });
+
+    let result = `${a}A${b}B`;
+    document.getElementById("result").innerText = result;
+
+    let li = document.createElement("li");
+    li.innerText = input + " → " + result;
+    document.getElementById("history").appendChild(li);
+
+    if (result === "4A0B") {
+        document.getElementById("result").innerText = "🎉 猜中了！答案已重置";
+        answer = generateAnswer();
+        document.getElementById("history").innerHTML = "";
+    }
+}
+
+function reset() {
+    answer = generateAnswer();
+    document.getElementById("history").innerHTML = "";
+    document.getElementById("result").innerText = "🔄 已重新開始";
+}
+</script>
+
+</body>
+</html>
